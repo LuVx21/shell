@@ -1,10 +1,18 @@
 ######################################Docker######################################
+function dki-select-fn {
+    docker image ls --format "{{.ID}}\t{{.Size}}\t{{.CreatedSince}}\t{{.Repository}}:{{.Tag}}" | \
+        # column -t -s $'\t' | \
+        awk -F'\t' '{printf "%s %10s %20s %s\n", $1, $2, $3, $4}' | \
+        gum filter --no-limit | cut -d' ' -f1
+}
 alias dk='docker'
 alias dkb='docker build --build-arg CR=$ALI_CR_NS'
 alias dkc='docker container'
-alias dke='docker exec -it'
+alias dkc-select='dkc ls --format "{{.Names}}" | gum filter --placeholder "选择容器..."'
+alias dke='docker exec -it $(dkc-select)'
 alias dki='docker image'
-alias dkl='docker logs -f'
+alias dki-select=dki-select-fn
+alias dkl='docker logs -f $(dkc-select)'
 alias dkm='docker manifest'
 alias dkn='docker network'
 alias dkr='docker run -it --network=net_common --add-host="host.docker.internal:host-gateway"'
@@ -29,7 +37,17 @@ alias dkstrt='docker start'
 ##############################################################################
 
 function dkni-fn {
-    docker inspect $1 | jq '.[0].Containers | .[]' | jq '.IPv4Address+"    "+.Name' | sed 's/"//g' | sort
+    # docker inspect $1 | jq '.[0].Containers | .[]' | jq '.IPv4Address+"    "+.Name' | sed 's/"//g' | sort
+    docker inspect $1 | jq -r '.[0].Containers[] | "\(.IPv4Address | split("/")[0])    \(.Name)"' | sort -t. -k4 -n
+}
+function dkcon-fn {
+    # ExposedPorts为空时, 把 $c.Config.ExposedPorts 换成 $c.NetworkSettings.Ports：
+    name=$(dkc-select) && docker inspect "$name" | jq -r '
+    .[0] as $c
+    | ($c.NetworkSettings.Networks | to_entries[]) as $n
+    | ($c.Config.ExposedPorts // {} | keys[]) as $p
+    | "http://\($n.value.IPAddress):\($p | split("/")[0])    \($n.key)"
+    ' | sort -t: -k2,2n
 }
 alias dkchkhealth='docker inspect -f "{{json .State.Health}}"'
 alias dkenv='docker inspect -f "{{json .Config.Env}}"'
@@ -40,6 +58,7 @@ alias dknetmode='docker inspect -f "{{json .HostConfig.NetworkMode}}"'
 alias dkst='docker inspect -f "{{json .State}}"'
 
 alias dkni=dkni-fn
+alias dkcon=dkcon-fn
 
 
 alias dkbb='docker buildx build --build-arg CR=$ALI_CR_NS'

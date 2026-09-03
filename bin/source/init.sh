@@ -8,7 +8,6 @@ source $source_home/alias.sh
 source $source_home/docker-aliases.sh
 source $source_home/docker-aliases1.sh
 
-source $source_home/daily.sh
 source $source_home/mvns.sh
 
 source $source_home/docker-cmd.sh

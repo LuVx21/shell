@@ -1,8 +1,8 @@
 #!/bin/bash
 
-cmd=$1
-sub_cmd=$2
-op2=$3
+cmd=$1     # 指令
+sub_cmd=$2 # 子指令
+op2=$3     # 参数
 if [ "$cmd" = "" ]; then
     cat << HELP
 macs: 命令行操作mac
@@ -100,7 +100,10 @@ elif [ "$cmd" = "update" ]; then
     rm ~/docker/freshrss/data/cache/*.spc
 
     echo "brew......"
-    brew update && brew upgrade && brew cu -af && brew cleanup && brew autoremove
+    brew cu -af \
+        && brew update \
+        && brew upgrade && brew cleanup \
+        && brew autoremove
 
     rm -fr $HOME/Library/Caches/Homebrew/downloads
 
@@ -128,6 +131,43 @@ elif [ "$cmd" = "screen" ]; then
     fi
     scr_id=$(displayplacer list | grep "Persistent screen id" | awk '{print $NF}')
     displayplacer "id:$scr_id degree:$degree"
+elif [ "$cmd" = "backup" ]; then
+    DISK="/Volumes/WD"
+    if [ -d $DISK ]; then
+        echo "backup rsync......"
+        rsync -arlvP --exclude={'.DS_Store','*.tmp'} $HOME/Music/Music/Media.localized/Music/ $DISK/01.Music
+        rsync -arlvP --exclude={'.DS_Store','*.tmp'} $HOME/Pictures/immich/ $DISK/00.immich
+        rsync -arlvP --exclude={'.DS_Store','*.tmp'} $HOME/code/ $DISK/code
+        # $HOME/Library/Containers/com.tencent.xinWeChat/Data/Library/Application Support/com.tencent.xinWeChat/2.0b4.0.9/Backup/61d2f9a1c3629df6a8138c1898e81f6e/两个文件夹
+        # $HOME/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/Backup/wxid_8855798557612
+        # $HOME/Documents/weixin/xwechat_backup
+    fi
+elif [ "$cmd" = "webdav" ]; then
+    # if ! command -v gum >/dev/null 2>&1; then
+    if [ -z $(which gum) ]; then
+        brew install gum
+    fi;
+    WEBDAV_URL=$(gum choose "https://dav.jianguoyun.com/dav/" "https://pan.miaogongzi.net/dav" "https://ogi.teracloud.jp/dav/" "https://app.koofr.net/dav/Koofr")
+    SERVICE=$(echo $WEBDAV_URL | grep -oE 'https?://[^/]+' | sed -E 's|https?://([^.]+\.)?([^.]+)\.[^/]+|\2|')
+    MOUNT_POINT=$HOME/webdav/$SERVICE
+    gum style \
+        --foreground 212 --border-foreground 212 --border double \
+        --align center --width 50 --margin "1 2" --padding "2 4" \
+        $WEBDAV_URL $MOUNT_POINT
+    if [[ "$sub_cmd" == "umount" ]]; then
+        umount $MOUNT_POINT
+        exit 0
+    fi
+
+    if df | grep -q "$WEBDAV_URL"; then
+        echo "❌ $WEBDAV_URL 已挂载"
+        exit 0
+    fi
+    mkdir -p $MOUNT_POINT
+    mount_webdav -i $WEBDAV_URL $MOUNT_POINT
+    df | grep dav | gum style \
+        --foreground 212 --border-foreground 212 --border rounded \
+        --align left --width 150 --margin "1 2" --padding "2 4"
 else
     echo -e "无指定操作: $sub_cmd"
 fi
