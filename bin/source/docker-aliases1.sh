@@ -1,9 +1,9 @@
 ######################################Docker######################################
 function dki-select-fn {
-    docker image ls --format "{{.ID}}\t{{.Size}}\t{{.CreatedSince}}\t{{.Repository}}:{{.Tag}}" | \
+    docker image ls --format "{{.Repository}}:{{.Tag}}\t{{.Size}}\t{{.CreatedSince}}\t{{.ID}}" | \
         # column -t -s $'\t' | \
-        awk -F'\t' '{printf "%s %10s %20s %s\n", $1, $2, $3, $4}' | \
-        gum filter --no-limit | cut -d' ' -f1
+        awk -F'\t' '{printf "%-70s %10s %20s %s\n", $1, $2, $3, $4}' | \
+        gum filter --no-limit | awk -v n="${1:-id}" '{print (n=="name" ? $NF : $1)}'
 }
 alias dk='docker'
 alias dkb='docker build --build-arg CR=$ALI_CR_NS'
