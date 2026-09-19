@@ -86,8 +86,6 @@ elif [ "$cmd" = "clean" ]; then
     rm -r $HOME/Library/Logs/OneDrive/Personal/*
     rm -r $HOME/Library/Logs/JetBrains/*
 
-    npm install -g @gitlawb/openclaude
-
     echo "docker......"
     docker builder prune -f
     docker image prune -f
@@ -100,12 +98,14 @@ elif [ "$cmd" = "update" ]; then
     rm ~/docker/freshrss/data/cache/*.spc
 
     echo "brew......"
-    brew cu -af \
+    brew cu -af -y -v \
         && brew update \
         && brew upgrade && brew cleanup \
         && brew autoremove
 
     rm -fr $HOME/Library/Caches/Homebrew/downloads
+
+    npm install -g @twigpine/openclaude@latest
 
     # omz update &
 elif [ "$cmd" = "dmg" ]; then

@@ -46,8 +46,8 @@ function dkcon-fn {
     .[0] as $c
     | ($c.NetworkSettings.Networks | to_entries[]) as $n
     | ($c.Config.ExposedPorts // {} | keys[]) as $p
-    | "http://\($n.value.IPAddress):\($p | split("/")[0])    \($n.key)"
-    ' | sort -t: -k2,2n
+    | "http://\($n.value.IPAddress):\($p | split("/")[0])    \($c.Name | ltrimstr("/"))    \($n.key)"
+    ' | sort -V
 }
 alias dkchkhealth='docker inspect -f "{{json .State.Health}}"'
 alias dkenv='docker inspect -f "{{json .Config.Env}}"'
