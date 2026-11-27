@@ -90,3 +90,25 @@ alias crush='dkrm -v $HOME/.config/crush/crush.json:/root/.config/crush/crush.js
 # alias lazydocker='dkrm -v /var/run/docker.sock:/var/run/docker.sock $ALI_CR/luvx/lazydocker:latest-alpine lazydocker'
 alias lazysql='dkrm -v $HOME/.config/lazysql/config.toml:/root/.config/lazysql/config.toml --name test $ALI_CR/luvx/lazysql:latest-alpine lazysql'
 alias go-cyclic='dkrv $ALI_CR/luvx/go-cyclic:latest-alpine go-cyclic'
+
+function dkr-ali {
+    local image="$1"
+    local ali_image="${image//\//_}"
+    dkr $ALI_CR_NS/${ali_image}
+}
+function skopeo-copy {
+    local image="$1"
+    local ali_image="${image//\//_}"
+    echo "${image} => ${ALI_CR_NS}/${ali_image}"
+    [ -z $(which skopeo) ] && brew install skopeo
+    skopeo --insecure-policy copy --multi-arch=linux/amd64,linux/arm64 \
+        --strip-removed-platforms --remove-list-signatures \
+        --retry-times 3 \
+        --dest-creds "${ALI_CR_USER}:${ALI_CR_PASSWORD}" \
+        "docker://${image}" \
+        "docker://${ALI_CR_NS}/${ali_image}"
+}
+function tunnel {
+    local service="$1"
+    dkrd cloudflare/cloudflared:latest tunnel --url "http://${service}"
+}
