@@ -126,4 +126,4 @@ function dsh-fn {
 }
 
 alias dbash=dbash-fn
-alias dsh=dsh-fn
+# alias dsh=dsh-fn

@@ -37,3 +37,4 @@ ckv() {
 
 alias pc='pbcopy'
 alias pp='pbpaste'
+alias m='make'

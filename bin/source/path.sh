@@ -6,7 +6,8 @@ export PATH=$HOMEBREW_HOME/bin:$PATH
 export PATH=$HOME/OneDrive/Code/shell/bin:$PATH
 
 # Java
-export JAVA_HOME=$opt_home/java/Contents/Home
+export JAVA_HOME="/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
+# export JAVA_HOME=$opt_home/java/Contents/Home
 export JRE_HOME=$JAVA_HOME/jre
 export CLASSPATH=$JAVA_HOME/lib:$JRE_HOME/lib
 export PATH=$JAVA_HOME/bin:$PATH
@@ -71,3 +72,8 @@ export PATH=$HOME/go/bin:$PATH
 # export FLINK_HOME=$opt_home/flink
 # export PATH=$FLINK_HOME/bin:$PATH
 export PATH=$HOME/data/bin:$PATH
+
+export ANDROID_HOME="/opt/homebrew/share/android-commandlinetools"
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
+export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin"
+export PATH="$PATH:$ANDROID_HOME/platform-tools"

@@ -12,7 +12,8 @@ export GOPROXY=https://goproxy.cn,direct
 export ALI_CR=registry.cn-shanghai.aliyuncs.com
 export TX_CR=ccr.ccs.tencentyun.com
 export GH_CR=ghcr.io
-export GH_CR_NJU=ghcr.nju.edu.cn
+# ghcr.nju.edu.cn
+export GH_CR_P=ghcr.1ms.run
 export DOCKERHUB_MIRROR=docker.1ms.run
 
 ######################################Brew######################################
