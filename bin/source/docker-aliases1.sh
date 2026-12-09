@@ -68,7 +68,7 @@ alias dkpull='fun() { docker pull dockerproxy.net/$1; docker tag dockerproxy.net
 # alias grpcui='dkrm --name grpcui fullstorydev/grpcui'
 # alias grpcurl='dkrm --name grpcurl fullstorydev/grpcurl'
 # alias litecli='dkrm -v $(pwd):/data -w /data --name litecli $ALI_CR/luvx/litecli'
-alias mongosh='dkrm --name "mongosh_$(date +%s)" $ALI_CR/luvx/mongosh mongosh'
+alias mongosh='dkrm --name "mongosh_$(date +%s)" mongo:8 mongosh'
 # alias mycli='dkrm --name mycli $ALI_CR/luvx/mycli:latest-alpine mycli'
 alias mysql='dkrm --name mysql $ALI_CR/luvx/alpine_mysql'
 alias duckdb='dkrm -v $(pwd):/root/data --name "duckdb_$(date +%s)" $ALI_CR/luvx/duckdb'
@@ -113,4 +113,18 @@ function tunnel {
     local c_name="tunnel_$(date +%s)"
     dkrd --name ${c_name} cloudflare/cloudflared:latest tunnel --url "http://${service}"
     dk logs -n 10 ${c_name}
+}
+
+function runner {
+    local lang="$1"; shift
+    local name=$(basename "$PWD" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9_-]//g')
+    docker compose -p "${name:-ws}" -f ~/code/docker-compose-files/dev/"${lang}-docker-compose.yml" "$@"
+}
+
+function rust-runner {
+    runner rust "$@"
+}
+
+function go-runner {
+    runner go "$@"
 }

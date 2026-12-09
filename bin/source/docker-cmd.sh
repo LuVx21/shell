@@ -1,6 +1,7 @@
 #!/bin/bash
 function docker-login() {
     if ! [ -z "$DOCKER_REGISTRY_PASSWORD" ]; then
+        echo -n "登录DockerHub容器服务:"
         echo $DOCKER_REGISTRY_PASSWORD | docker login -u $DOCKER_REGISTRY_USER --password-stdin
     fi
     if ! [ -z "$ALI_CR_PASSWORD" ]; then
