@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/zsh
 
 cmd=$1     # 指令
 sub_cmd=$2 # 子指令
@@ -89,6 +89,10 @@ elif [ "$cmd" = "clean" ]; then
     echo "docker......"
     docker builder prune -f
     docker image prune -f
+
+    echo "brew......"
+    echo $(du -sh $(brew --cache))
+    rm -fr $(brew --cache)
 elif [ "$cmd" = "update" ]; then
     echo "copy....."
     cp $HOME/Library/Application\ Support/Microsoft\ Edge\ Dev/Default/Cookies $HOME/data/sqlite
@@ -103,9 +107,6 @@ elif [ "$cmd" = "update" ]; then
         && brew upgrade && brew cleanup \
         && brew autoremove
 
-    rm -fr $HOME/Library/Caches/Homebrew/downloads
-
-    npm install -g @twigpine/openclaude@latest
 
     # omz update &
 elif [ "$cmd" = "dmg" ]; then

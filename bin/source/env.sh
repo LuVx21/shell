@@ -1,5 +1,6 @@
 export HOMEBREW_NO_AUTO_UPDATE=true
 export HOMEBREW_NO_ENV_HINTS=1
+export GH_PROXY=gh-proxy.com
 ######################################Golang######################################
 export GO111MODULE=on
 # export GONOSUMDB=*
